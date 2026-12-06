@@ -437,7 +437,7 @@ input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#c0392
 <footer>
   <div class="wrap">
     <div class="fb"><img src="assets/logo.png" alt=""><div><b>TRANSERVIC SpA</b><br>Transportes y Servicios Generales · Cobertura nacional</div></div>
-    <div>Seguridad · Calidad · Compromiso<br>© <span id="y"></span> TRANSERVIC SpA</div>
+    <div>Seguridad · Calidad · Compromiso<br>© <span id="y"></span> TRANSERVIC SpA · <a href="privacidad.html" style="color:inherit;text-decoration:underline">Política de privacidad</a></div>
   </div>
 </footer>
 
@@ -466,9 +466,20 @@ input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#c0392
       <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-primary" type="submit">Enviar solicitud de cotización</button>
       <p class="ok" id="ok" role="status"></p>
-      <p class="note">Usamos tus datos solo para responder tu solicitud.</p>
+      <p class="note">Usamos tus datos solo para responder tu solicitud. Ver <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
     </form>
 </dialog>
+<script>
+/* Google Ads: completar con los datos de la cuenta. Mientras ADS_ID esté vacío no se carga nada. */
+const ADS_ID='';            // ej: 'AW-123456789'
+const CONV_FORM='';         // etiqueta de conversión del formulario, ej: 'AbCdEfGh'
+const CONV_WA='';           // etiqueta de conversión del botón WhatsApp
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+if(ADS_ID){const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+ADS_ID;document.head.appendChild(g);gtag('js',new Date());gtag('config',ADS_ID)}
+function trackConv(label,evt){if(!ADS_ID)return;if(label)gtag('event','conversion',{send_to:ADS_ID+'/'+label});gtag('event',evt)}
+document.querySelectorAll('a.wa').forEach(a=>a.addEventListener('click',()=>trackConv(CONV_WA,'contact')));
+</script>
 <script>
 document.getElementById('y').textContent=new Date().getFullYear();
 const TO=['molave@transervicspa.com','rcalderon@transervicspa.com','nbravo@transervicspa.com','mhuaico@transervicspa.com'];
@@ -491,7 +502,7 @@ f.addEventListener('submit',async e=>{
     const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success==='false'||j.success===false)throw 0;
-    f.reset();msg('¡Gracias! Recibimos tu solicitud y el equipo de ventas te contactará pronto.');
+    f.reset();trackConv(CONV_FORM,'generate_lead');msg('¡Gracias! Recibimos tu solicitud y el equipo de ventas te contactará pronto.');
   }catch(_){
     const body=`Nombre: ${d.nombre}\nEmpresa: ${d.empresa}\nCorreo: ${d.email}\nTeléfono: ${d.telefono}\nTipo de local: ${d.sector}\nServicio: ${d.servicio}\nComuna o ciudad: ${d.ciudad}\n\n${d.mensaje}`;
     location.href=`mailto:${TO[0]}?cc=${TO.slice(1).join(',')}&subject=${encodeURIComponent('Solicitud de cotización - '+d.servicio)}&body=${encodeURIComponent(body)}`;
